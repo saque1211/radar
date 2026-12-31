@@ -1,0 +1,378 @@
+name: APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Criar tela
+        run: |
+          mkdir -p apk/src/main/assets
+          cat > apk/src/main/assets/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Radar Milão</title>
+          <style>
+          @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=B612:wght@400;700&display=swap');
+          body{margin:0;background:#F3F7F6}
+          #va{--ink:#10231F;--ceu:#A9CFE0;--mata:#17433A;--placa:#FFC629;--mut:#4B625D;background:#F3F7F6;color:var(--ink);font:400 15px/1.5 B612,system-ui,sans-serif;max-width:520px;margin:0 auto}
+          #va .d{font-family:Archivo,system-ui,sans-serif;font-stretch:125%;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+          #va .topo{background:var(--ceu);padding:22px 22px 0}
+          #va .linha{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+          #va .preco{font-size:64px;line-height:1;margin:22px 0 8px;display:flex;align-items:flex-start;gap:8px}
+          #va .preco small{font-size:20px;margin-top:6px}
+          #va .msg{font-size:17px;min-height:26px}
+          #va .cena{position:relative;background:var(--ceu);line-height:0}
+          #va .cena svg{width:100%;height:auto;display:block}
+          #va .cena input{position:absolute;left:3%;top:0;width:72%;height:100%;opacity:0;margin:0;touch-action:pan-y;z-index:2}
+          #va .cena input:focus-visible+svg{outline:3px solid var(--placa);outline-offset:-3px}
+          #va .nv{animation:nv 26s linear infinite alternate}
+          #va .nv.b{animation-duration:38s;animation-direction:alternate-reverse}
+          @keyframes nv{from{transform:translateX(-14px)}to{transform:translateX(26px)}}
+          #va .placas{display:grid;grid-template-columns:1fr 1fr;background:var(--ink)}
+          #va .placas button{all:unset;box-sizing:border-box;cursor:pointer;padding:16px 22px 18px;color:var(--placa);background:var(--ink)}
+          #va .placas button[aria-pressed=true]{background:var(--placa);color:var(--ink)}
+          #va .placas button:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+          #va .placas b{display:block;font-size:25px;line-height:1.25}
+          #va .placas span{font-size:13px;display:block}
+          #va section{padding:28px 22px 0}
+          #va h3{font:700 20px/1.25 Archivo,system-ui,sans-serif;font-stretch:125%;margin:0 0 14px}
+          #va .tr{padding:0 0 20px}
+          #va .m{color:var(--mut);font-size:13px}
+          #va .reg{position:relative;height:12px;margin:12px 0 6px;border-radius:6px;background:#D5E1DE}
+          #va .reg i{position:absolute;top:0;bottom:0;background:#7DB7A0}
+          #va .reg u{position:absolute;top:-5px;width:8px;height:22px;margin-left:-4px;border-radius:4px;background:var(--ink)}
+          #va .reg.r u{background:#C23A1E}
+          #va .v{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-top:1px solid #CBD9D5}
+          #va .v .d{font-size:17px}
+          #va .v .al{color:#A32F16}
+          #va label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
+          #va .cx{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+          #va section input,#va textarea{width:100%;box-sizing:border-box;background:#fff;color:var(--ink);border:1.5px solid #9DB5AF;border-radius:6px;padding:10px 12px;font:400 16px B612,system-ui,sans-serif}
+          #va section input:focus-visible,#va textarea:focus-visible{outline:3px solid var(--placa);border-color:var(--ink)}
+          #va .er{font-size:13px;color:#A32F16;min-height:20px;margin:6px 0}
+          #va .ir{all:unset;box-sizing:border-box;cursor:pointer;width:100%;text-align:center;background:var(--mata);color:#fff;padding:14px;border-radius:6px;font-size:16px}
+          #va .ir:focus-visible{outline:3px solid var(--placa)}
+          @media(prefers-reduced-motion:reduce){#va .nv{animation:none}}
+          </style>
+          </head>
+          <body>
+          <div id="va">
+          <div class="topo">
+          <div class="linha"><b>Curitiba – Milão</b><span id="xs">Preços simulados</span></div>
+          <div class="preco d"><small>R$</small><span id="xp">–</span></div>
+          <div class="msg" id="xm" aria-live="polite" aria-atomic="true"></div>
+          <div style="font-size:13px" id="xd"></div>
+          </div>
+          <div class="cena">
+          <input id="xr" type="range" min="0" max="1" step="1" value="1" aria-label="Dia da pesquisa">
+          <svg viewBox="0 0 380 264" aria-hidden="true">
+          <circle cx="306" cy="66" r="30" fill="#F6E7B8"/>
+          <g class="nv" fill="#E4F0F3"><rect x="196" y="40" width="74" height="13" rx="6.5"/><rect x="214" y="30" width="38" height="16" rx="8"/></g>
+          <g class="nv b" fill="#C9E2EB"><rect x="40" y="92" width="92" height="12" rx="6"/><rect x="66" y="83" width="40" height="15" rx="7.5"/></g>
+          <path d="M170,198 L214,150 L232,166 L262,124 L286,154 L304,138 L340,172 L358,158 L380,176 V198Z" fill="#8DB9C6"/>
+          <path d="M262,124 L250,141 L258,138 L264,145 L270,137 L275,140Z M214,150 L205,160 L213,158 L221,160 L223,158Z M304,138 L296,146 L304,145 L312,146Z" fill="#F3F7F6"/>
+          <path d="M326,198V178l4,-8 4,8v-9l4,-9 4,9v-10l7,-17 7,17v10l4,-9 4,9v9l4,-8 4,8v20Z" fill="#5E93A0"/>
+          <path d="M349,142v-9M338,160v-6M360,160v-6" stroke="#5E93A0" stroke-width="1.5"/>
+          <path d="M0,186 Q70,166 150,190 T380,198 V264 H0Z" fill="#4F8674"/>
+          <path d="M0,203 Q60,194 130,201 T380,200 V264 H0Z" fill="#17433A"/>
+          <g fill="none" stroke="#17433A" stroke-linecap="round">
+          <path d="M34,206V152" stroke-width="3.5"/><path d="M14,150Q34,166 54,150M18,159Q34,171 50,159M22,142Q34,155 46,142" stroke-width="5"/>
+          <path d="M78,206V170" stroke-width="2.6"/><path d="M64,168Q78,180 92,168M67,175Q78,184 89,175M69,162Q78,171 87,162" stroke-width="3.8"/>
+          <path d="M108,206V180" stroke-width="2"/><path d="M98,178Q108,187 118,178M101,173Q108,180 115,173" stroke-width="3"/>
+          </g>
+          <rect x="232" y="203" width="148" height="9" fill="#0C1B18"/>
+          <path d="M240,207.5H380" stroke="#F3F7F6" stroke-width="1.5" stroke-dasharray="11 8"/>
+          <g fill="#FFC629"><circle cx="238" cy="201" r="2"/><circle cx="262" cy="201" r="2"/><circle cx="286" cy="201" r="2"/><circle cx="310" cy="201" r="2"/><circle cx="334" cy="201" r="2"/><circle cx="358" cy="201" r="2"/></g>
+          <path d="M294,222v10M344,222v10" stroke="#0C1B18" stroke-width="3"/>
+          <rect x="280" y="217" width="78" height="26" rx="3" fill="#FFC629"/>
+          <text id="xa" x="319" y="235" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="15" fill="#10231F"></text>
+          <polyline id="xo" fill="none" stroke="#3F6F7D" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round"/>
+          <polyline id="xf" fill="none" stroke="#10231F" stroke-width="1.5" stroke-dasharray="4 5"/>
+          <polyline id="xt" fill="none" stroke="#10231F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <path id="xg" fill="none" stroke="#10231F" stroke-width="1.5" stroke-dasharray="4 5"/>
+          <g id="xv"><path d="M-17,-2L-23,-15H-16L-7,-4Z" fill="#C23A1E"/><path d="M-21,0Q-20,-5 -11,-5H11Q20,-4 22,0Q19,4 11,4H-13Q-20,4 -21,0Z" fill="#fff" stroke="#10231F" stroke-width="1.5"/><path d="M4,1L-9,12H-3L11,1Z" fill="#10231F"/><path d="M-10,-1.5H10" stroke="#10231F" stroke-width="1.6" stroke-dasharray="1.6 2.6"/><path d="M14,-4Q18,-3 19,-1H14Z" fill="#10231F"/></g>
+          <text id="x1" x="24" y="250" font-family="B612,sans-serif" font-size="12" fill="#D6E8E1"></text>
+          <text x="150" y="250" text-anchor="middle" font-family="B612,sans-serif" font-size="12" fill="#D6E8E1">Arraste o avião</text>
+          <text id="x2" x="268" y="250" text-anchor="end" font-family="B612,sans-serif" font-size="12" fill="#D6E8E1"></text>
+          </svg>
+          </div>
+          <div class="placas" id="xb"></div>
+          <section><h3>O melhor voo dessa volta</h3><div id="xi"></div></section>
+          <section style="padding-top:8px"><h3>Tudo que apareceu na última busca</h3><div id="xw"></div></section>
+          <section><h3>Suas regras</h3>
+          <label for="va1">Pista: preço total que você aceita pagar (R$)</label><input id="va1" type="number" min="1" step="50" value="5800" aria-describedby="xe">
+          <div class="cx"><div><label for="va2">Conexão mínima (h)</label><input id="va2" type="number" min="0" step="0.5" value="3.5" aria-describedby="xe"></div><div><label for="va3">Longa demais (h)</label><input id="va3" type="number" min="1" step="0.5" value="6" aria-describedby="xe"></div></div>
+          <div class="er" id="xe" aria-live="polite"></div></section>
+          <section style="padding-top:12px;padding-bottom:28px"><h3>Trazer preços reais</h3>
+          <label for="vi">Link CSV da planilha ou linhas enviadas pelo Duet</label><textarea id="vi" rows="3" aria-describedby="xz" placeholder="2026-12-30,2027-05-13,2027-05-28,11:30,4h10,5h00,6380"></textarea>
+          <div class="er" id="xz" aria-live="polite"></div><button class="ir" id="vk">Atualizar preços</button></section>
+          </div>
+          <script>
+          const $=i=>document.getElementById(i),num=v=>Math.round(v).toLocaleString('pt-BR'),brl=v=>'R$ '+num(v),dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+          const sem=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+' '+dm(d);
+          const hm=t=>Math.floor(t/60)+'h'+String(t%60).padStart(2,'0');
+          const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
+          const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+          const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const R=194,T=26;
+          let dados=[],sel=null,S=null,raf=0;
+          [7180,7040,7090,6830,6710,6760,6490,6380].forEach((p,i)=>{
+          const c='2026-12-'+(23+i);
+          [['2027-05-28','11:30',250,300,0],['2027-05-28','13:05',155,300,-260],['2027-05-29','11:30',250,270,[90,40,-60,-20,-110,-70,-130,-150][i]],['2027-05-29','06:15',565,270,120]].forEach(x=>dados.push({c,i:'2027-05-13',v:x[0],h:x[1],a:x[2],b:x[3],p:p+x[4]}));
+          });
+          function ler(txt){
+          const data=s=>{let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return m[0];m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):null};
+          const tempo=s=>{const m=/^(\d{1,2})\s*[h:]\s*(\d{2})?/.exec(s);return m?Number(m[1])*60+Number(m[2]||0):null};
+          const bons=[],fim={};let ruins=0;
+          txt.split(/\r?\n/).forEach((l,n)=>{
+          if(!l.trim())return;
+          const f=(l.match(/("([^"]*)"|[^,]*)(,|$)/g)||[]).map(x=>x.replace(/,$/,'').replace(/^"|"$/g,'').trim());
+          const c=data(f[0]||''),i=data(f[1]||''),v=data(f[2]||''),a=tempo(f[4]||''),b=tempo(f[5]||''),p=Number((f[6]||'').replace(/[.,]\d{2}$/,'').replace(/\D/g,''));
+          if(c&&i&&v&&a!==null&&b!==null&&p>0){bons.push({q:f[0],c,i,v,h:f[3],a,b,p});fim[c]=f[0]}else if(n>0||/^\d/.test(l))ruins++;
+          });
+          return{bons:bons.filter(d=>d.q===fim[d.c]),ruins};
+          }
+          function regua(t,mn,mx){
+          const g=el('div','reg'+(t<mn||t>mx?' r':'')),z=el('i'),u=el('u'),q=v=>Math.min(100,v/720*100);
+          z.style.left=q(mn)+'%';z.style.width=(q(mx)-q(mn))+'%';u.style.left=Math.min(98,q(t))+'%';g.append(z,u);return g;
+          }
+          function ponto(t){
+          const P=S.pts;let k=0;while(k<P.length-2&&P[k+1].i<t)k++;
+          const a=P[k],b=P[Math.min(k+1,P.length-1)],f=b.i===a.i?0:Math.max(0,Math.min(1,(t-a.i)/(b.i-a.i)));
+          return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,g:b.i===a.i?0:Math.max(-16,Math.min(16,Math.atan2(b.y-a.y,b.x-a.x)*57.3))};
+          }
+          function voar(t){
+          if(!S||!S.pts.length)return;
+          const p=ponto(t),fim=t>=S.pts[S.pts.length-1].i;
+          $('xt').setAttribute('points',S.pts.filter(q=>q.i<=t).map(q=>q.x+','+q.y).concat(p.x+','+p.y).join(' '));
+          $('xv').setAttribute('transform','translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+') rotate('+(p.y>=R?0:p.g).toFixed(1)+')');
+          $('xg').setAttribute('d',fim&&p.y<R?'M'+p.x+','+p.y+'Q'+(p.x+36)+','+(R-4)+' 346,'+R:'');
+          }
+          function dia(k){
+          const p=S.ser[k],hoje=k===S.dias.length-1;
+          $('xp').textContent=p?num(p):'–';
+          $('xm').textContent=!p?'Nenhum voo dentro das suas regras':p<=S.alvo?(hoje?'Pousou no seu preço. Confira na LATAM.':'Nesse dia, estava no seu preço'):'Faltam '+brl(p-S.alvo)+' para pousar';
+          $('xd').textContent=(hoje?'Última busca, ':'Busca de ')+dm(S.dias[k])+'. Tarifa Full, ida e volta';
+          $('xr').setAttribute('aria-valuetext',dm(S.dias[k])+', '+(p?brl(p):'sem voo'));
+          }
+          function tela(anima){
+          const alvo=Number($('va1').value),mn=Number($('va2').value)*60,mx=Number($('va3').value)*60;
+          if(!(alvo>0)||$('va2').value===''||!(mx>mn)){$('xe').textContent='O preço precisa ser maior que zero, e a conexão longa, maior que a mínima';return}
+          $('xe').textContent='';cancelAnimationFrame(raf);
+          const curta=d=>Math.min(d.a,d.b)<mn,dias=[...new Set(dados.map(d=>d.c))].sort().slice(-30),ult=dias[dias.length-1],n=dias.length;
+          const voltas=[...new Set(dados.map(d=>d.v))].sort().slice(0,4);
+          const melhor=(c,v)=>dados.filter(d=>d.c===c&&d.v===v&&!curta(d)).sort((x,y)=>x.p-y.p)[0]||null;
+          const hoje=voltas.map(v=>melhor(ult,v)),top=hoje.filter(Boolean).sort((x,y)=>x.p-y.p)[0];
+          const at=voltas.includes(sel)?sel:top?top.v:voltas[0];
+          const todas=voltas.map(v=>dias.map(c=>{const b=melhor(c,v);return b?b.p:null}));
+          const teto=Math.max(alvo+1,...todas.flat().filter(Boolean));
+          const pts=s=>s.map((p,i)=>p?{i,x:Math.round((24+(n>1?i*244/(n-1):244))*10)/10,y:Math.round((p<=alvo?R:R-(p-alvo)/(teto-alvo)*(R-T))*10)/10}:null).filter(Boolean);
+          const ia=voltas.indexOf(at);
+          S={dias,alvo,ser:todas[ia],pts:pts(todas[ia])};
+          const str=a=>a.map(q=>q.x+','+q.y).join(' ');
+          $('xf').setAttribute('points',str(S.pts));
+          const io=voltas.findIndex(v=>v!==at);$('xo').setAttribute('points',io<0?'':str(pts(todas[io])));
+          $('xv').style.display=S.pts.length?'':'none';if(!S.pts.length){$('xt').setAttribute('points','');$('xg').setAttribute('d','')}
+          $('xa').textContent=num(alvo);$('x1').textContent=dm(dias[0]);$('x2').textContent=n>1?dm(ult):'';
+          $('xr').max=Math.max(n-1,0);$('xr').value=n-1;dia(n-1);
+          $('xb').style.gridTemplateColumns=voltas.length>1?'1fr 1fr':'1fr';
+          $('xb').replaceChildren(...voltas.map((v,i)=>{
+          const b=el('button'),h=hoje[i];b.type='button';b.setAttribute('aria-pressed',String(v===at));
+          b.append(el('span','','Volta '+sem(v)),el('b','d',h?num(h.p):'–'),el('span','',!h?'Sem voo nas regras':h.p===top.p?'Mais barata':brl(h.p-top.p)+' a mais'));
+          b.onclick=()=>{sel=v;tela(true)};return b}));
+          const m=hoje[ia],nota=t=>t<mn?'curta demais':t>mx?'longa demais':'dentro do ideal';
+          $('xi').replaceChildren(...(m?[['Ida '+sem(m.i)+', sai de Curitiba às '+m.h,m.a],['Volta '+sem(m.v),m.b]].map(q=>{
+          const w=el('div','tr');w.append(el('div','',q[0]),regua(q[1],mn,mx),el('div','m',hm(q[1])+' em Guarulhos, '+nota(q[1])));return w}):[el('p','m','Nenhum voo passou nas regras. Tente diminuir a conexão mínima.')]));
+          $('xw').replaceChildren(...dados.filter(d=>d.c===ult).sort((x,y)=>curta(x)-curta(y)||x.p-y.p).map(d=>{
+          const w=el('div','v'),pior=curta(d)?'Conexão curta demais, fora da conta':Math.max(d.a,d.b)>mx?'Conexão longa demais':'';
+          w.append(el('span','','Ida às '+d.h+', volta '+sem(d.v)),el('span','d',num(d.p)),el('span','m','GRU: '+hm(d.a)+' na ida, '+hm(d.b)+' na volta'));
+          if(pior){const z=el('span','m al',pior);z.style.gridColumn='1/-1';w.append(z)}return w}));
+          if(!S.pts.length)return;
+          const fim=S.pts[S.pts.length-1].i;
+          if(!anima||calmo||fim===S.pts[0].i){voar(fim);return}
+          let t0=0;const passo=ts=>{if(!t0)t0=ts;const f=Math.min(1,(ts-t0)/1700),e=1-Math.pow(1-f,3);voar(S.pts[0].i+(fim-S.pts[0].i)*e);if(f<1)raf=requestAnimationFrame(passo)};
+          voar(S.pts[0].i);raf=requestAnimationFrame(passo);
+          }
+          async function conectar(x){
+          x=x.trim();$('xz').textContent='';
+          if(!x){$('xz').textContent='Cole o link ou as linhas primeiro';return}
+          let txt=x;
+          if(/^https?:/i.test(x)){
+          if(!/^https:\/\/docs\.google\.com\/spreadsheets\/.*output=csv/.test(x)){$('xz').textContent='Use o link de "Publicar na Web" em formato CSV';return}
+          try{const r=await fetch(x,{cache:'no-store'});if(!r.ok)throw 0;txt=await r.text()}catch(e){$('xz').textContent='Não foi possível ler a planilha. Confira a internet e se ela está publicada como CSV';return}
+          }
+          const o=ler(txt);
+          if(!o.bons.length){$('xz').textContent='Nenhuma linha válida. Siga o formato do exemplo';return}
+          dados=o.bons;sel=null;$('xs').textContent='Via Guarulhos';put('va_fonte',x);
+          if(o.ruins)$('xz').textContent=o.ruins+(o.ruins===1?' linha ignorada':' linhas ignoradas')+' por formato inválido';
+          tela(true);
+          }
+          $('xr').oninput=()=>{cancelAnimationFrame(raf);const k=Number($('xr').value);voar(k);dia(k)};
+          ['va1','va2','va3'].forEach(k=>{const s=get(k);if(s)$(k).value=s;$(k).oninput=()=>{put(k,$(k).value);tela(false)}});
+          $('vi').oninput=()=>{$('xz').textContent=''};
+          $('vk').onclick=()=>conectar($('vi').value);
+          tela(true);
+          const fonte=get('va_fonte');if(fonte){$('vi').value=fonte;conectar(fonte)}
+          </script>
+          </body>
+          </html>
+          EOF
+      - name: Criar projeto
+        run: |
+          J=apk/src/main/java/app/radar; R=apk/src/main/res/drawable
+          mkdir -p $J $R
+          cat > apk/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'radar'
+          EOF
+          cat > apk/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+            namespace 'app.radar'
+            compileSdk 34
+            defaultConfig { applicationId 'app.radar'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          EOF
+          cat > apk/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+            <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+            <application android:label="Radar Milão" android:icon="@drawable/ic"
+              android:theme="@android:style/Theme.Material.Light.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true"
+                android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+              <service android:name=".Vigia" android:exported="true"
+                android:permission="android.permission.BIND_JOB_SERVICE"/>
+            </application>
+          </manifest>
+          EOF
+          P='M21,16v-2l-8,-5V3.5c0,-0.83 -0.67,-1.5 -1.5,-1.5S10,2.67 10,3.5V9l-8,5v2l8,-2.5V19l-2,1.5V22l3.5,-1 3.5,1v-1.5L13,19v-5.5l8,2.5z'
+          V='<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="24" android:viewportHeight="24">'
+          A="<path android:fillColor=\"#FFFFFF\" android:pathData=\"$P\"/>"
+          echo "$V$A</vector>" > $R/ic_n.xml
+          echo "$V<path android:fillColor=\"#17433A\" android:pathData=\"M0,0h24v24h-24z\"/><group android:scaleX=\"0.6\" android:scaleY=\"0.6\" android:pivotX=\"12\" android:pivotY=\"12\">$A</group></vector>" > $R/ic.xml
+          cat > $J/MainActivity.java <<'EOF'
+          package app.radar;
+          import android.app.Activity;
+          import android.app.job.*;
+          import android.content.*;
+          import android.os.*;
+          import android.webkit.*;
+          public class MainActivity extends Activity {
+            @Override public void onCreate(Bundle b) {
+              super.onCreate(b);
+              WebView w = new WebView(this);
+              w.getSettings().setJavaScriptEnabled(true);
+              w.getSettings().setDomStorageEnabled(true);
+              w.addJavascriptInterface(this, "Radar");
+              w.setWebViewClient(new WebViewClient() {
+                @Override public void onPageFinished(WebView v, String u) {
+                  v.evaluateJavascript("setInterval(function(){Radar.salvar(localStorage.getItem('va_fonte')||'',localStorage.getItem('va1')||'5800',localStorage.getItem('va2')||'3.5')},3000)", null);
+                }
+              });
+              w.loadUrl("file:///android_asset/index.html");
+              setContentView(w);
+              if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+              JobScheduler s = getSystemService(JobScheduler.class);
+              if (s.getPendingJob(1) == null) s.schedule(job(1).setPeriodic(30 * 60000L).setPersisted(true).build());
+              s.schedule(job(2).setOverrideDeadline(1000).build());
+            }
+            JobInfo.Builder job(int id) {
+              return new JobInfo.Builder(id, new ComponentName(this, Vigia.class)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY);
+            }
+            @JavascriptInterface public void salvar(String fonte, String alvo, String min) {
+              getSharedPreferences("r", MODE_PRIVATE).edit().putString("fonte", fonte).putString("alvo", alvo).putString("min", min).apply();
+            }
+          }
+          EOF
+          cat > $J/Vigia.java <<'EOF'
+          package app.radar;
+          import android.app.*;
+          import android.app.job.*;
+          import android.content.*;
+          import java.io.*;
+          import java.net.*;
+          import java.util.*;
+          import java.util.regex.*;
+          public class Vigia extends JobService {
+            @Override public boolean onStartJob(JobParameters p) {
+              new Thread(() -> {
+                try { conferir(); } catch (Exception e) { android.util.Log.e("Radar", "erro", e); }
+                jobFinished(p, false);
+              }).start();
+              return true;
+            }
+            @Override public boolean onStopJob(JobParameters p) { return true; }
+            static int min(String t) {
+              Matcher m = Pattern.compile("(\\d+)\\s*[h:]\\s*(\\d*)").matcher(t);
+              if (!m.find()) return 0;
+              return Integer.parseInt(m.group(1)) * 60 + (m.group(2).isEmpty() ? 0 : Integer.parseInt(m.group(2)));
+            }
+            static int preco(String t) {
+              String d = t.replaceAll("[.,]\\d{2}$", "").replaceAll("\\D", "");
+              return d.isEmpty() ? 0 : Integer.parseInt(d);
+            }
+            void conferir() throws Exception {
+              SharedPreferences s = getSharedPreferences("r", MODE_PRIVATE);
+              String fonte = s.getString("fonte", "");
+              if (!fonte.startsWith("https://docs.google.com/")) return;
+              double alvo = Double.parseDouble(s.getString("alvo", "5800"));
+              double cmin = Double.parseDouble(s.getString("min", "3.5")) * 60;
+              HttpURLConnection c = (HttpURLConnection) new URL(fonte).openConnection();
+              c.setConnectTimeout(15000); c.setReadTimeout(20000);
+              List<String[]> l = new ArrayList<>();
+              try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"))) {
+                String x; r.readLine();
+                while ((x = r.readLine()) != null) {
+                  String[] f = x.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+                  for (int i = 0; i < f.length; i++) f[i] = f[i].replace("\"", "").trim();
+                  if (f.length >= 7 && preco(f[6]) > 0) l.add(f);
+                }
+              }
+              if (l.isEmpty()) return;
+              String ultima = l.get(l.size() - 1)[0];
+              String[] v = null;
+              for (String[] f : l)
+                if (f[0].equals(ultima) && min(f[4]) >= cmin && min(f[5]) >= cmin && (v == null || preco(f[6]) < preco(v[6]))) v = f;
+              if (v == null || preco(v[6]) > alvo || ultima.equals(s.getString("avisado", ""))) return;
+              NotificationManager n = getSystemService(NotificationManager.class);
+              if (!n.areNotificationsEnabled()) return;
+              n.createNotificationChannel(new NotificationChannel("preco", "Preço no alvo", NotificationManager.IMPORTANCE_HIGH));
+              PendingIntent abrir = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+              String txt = "Volta " + v[2] + ". Conexão em GRU: " + v[4] + " na ida, " + v[5] + " na volta";
+              n.notify(1, new Notification.Builder(this, "preco").setSmallIcon(R.drawable.ic_n)
+                .setContentTitle("Milão Full por R$ " + preco(v[6])).setContentText(txt)
+                .setStyle(new Notification.BigTextStyle().bigText(txt)).setContentIntent(abrir).setAutoCancel(true).build());
+              s.edit().putString("avisado", ultima).apply();
+            }
+          }
+          EOF
+      - name: Montar APK
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          curl -sSLo g.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip && unzip -q g.zip
+          ./gradle-8.9/bin/gradle -p apk assembleDebug --no-daemon
+          cp apk/build/outputs/apk/debug/*.apk Radar.apk
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete apk -y --cleanup-tag || true
+          gh release create apk Radar.apk --title "Radar Milão" --notes "APK"
