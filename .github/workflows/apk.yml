@@ -279,7 +279,7 @@ jobs:
               super.onCreate(b);
               WebView w = new WebView(this);
               w.getSettings().setJavaScriptEnabled(true);
-              w.getSettings().setDomStorageEnabled(true);
+              w.getSettings().setDomStorageEnabled(true); w.getSettings().setAllowUniversalAccessFromFileURLs(true);
               w.addJavascriptInterface(this, "Radar");
               w.setWebViewClient(new WebViewClient() {
                 @Override public void onPageFinished(WebView v, String u) {
